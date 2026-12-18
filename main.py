@@ -276,13 +276,14 @@ def main():
                 if not cell_mask:
                     return planes
             bit = 1 << (cell_mask.bit_length() - 1)
+            not_bit = ~bit
             for v in range(n):
                 if planes[v] & bit:
                     child = planes[:]
                     cdirty = 0
                     for u in others[v]:
                         if child[u] & bit:
-                            child[u] &= ~bit
+                            child[u] &= not_bit
                             cdirty |= 1 << u
                     r = search(child, processed, cdirty, prev_lt, prev_gt, cdirty)
                     if r is not None:
@@ -291,11 +292,13 @@ def main():
 
         sol = search(planes, 0, (1 << n) - 1, [-1] * n, [-1] * n, (1 << n) - 1)
         digits = bytearray(n * n)
+        inv_local = inv
         for v in range(n):
             a = sol[v]
+            digit = v + 49
             while a:
                 bit = a & -a
-                digits[inv[bit.bit_length() - 1]] = v + 49
+                digits[inv_local[bit.bit_length() - 1]] = digit
                 a ^= bit
         buf = bytearray(b' ' * (2 * n * n))
         buf[::2] = digits
